@@ -1,5 +1,4 @@
 .DS_Store
 .env
 database/*.sqlite
-screenshots/
 *.log
