@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: pg-life-student-accommodation
+    runtime: docker
+    plan: free
+    healthCheckPath: /index.php
+    envVars:
+      - key: DB_DRIVER
+        value: sqlite
