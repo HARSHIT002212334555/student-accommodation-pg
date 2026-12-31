@@ -1,6 +1,15 @@
 # PG Life — Student Accommodation Website
 
+> **Live Demo:** [https://pg-life-student-accommodation.onrender.com](https://pg-life-student-accommodation.onrender.com)  
+> **Demo Student Login:** `aarav@student.edu` / `Student@123` *(Render free tier may take ~30–50s to wake up on first load after inactivity)*
+
 A responsive, full-stack **Student Accommodation (PG) Finder** built with **HTML5, CSS3, Bootstrap 5, JavaScript (AJAX), React 18, PHP 8, and MySQL**.
+
+## Screenshots
+
+| Property Listing (React 18 + AJAX Filters) | AJAX Shortlist Interaction | Property Detail & Gallery |
+| :---: | :---: | :---: |
+| ![Property Listing](docs/screenshots/1_property_listing_page.png) | ![AJAX Interaction](docs/screenshots/3_ajax_interaction_shortlist.png) | ![Property Detail](docs/screenshots/2_property_detail_page.png) |
 
 ## Key Features
 - **Responsive Home & City Discovery (`index.php`)**: Hero search by city, gender, and budget; city hub cards; and featured top-rated PGs.
@@ -12,7 +21,7 @@ A responsive, full-stack **Student Accommodation (PG) Finder** built with **HTML
 ## Tech Stack
 - **Frontend**: HTML5, CSS3, Bootstrap 5.3, Bootstrap Icons, JavaScript (ES6+ Fetch/AJAX), React 18
 - **Backend**: PHP 8.x (PDO)
-- **Database**: MySQL 8.0 / MariaDB
+- **Database**: MySQL 8.0 / MariaDB (with automatic local SQLite demo fallback when external MySQL is not configured)
 
 ## Local Setup (XAMPP / MAMP / LAMP)
 1. Copy this folder into your web root (e.g., `htdocs/pg-life`).
@@ -21,9 +30,11 @@ A responsive, full-stack **Student Accommodation (PG) Finder** built with **HTML
 4. Update `config/database.php` (or set env vars `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`) if your MySQL credentials differ from `root` with an empty password.
 5. Visit `http://localhost/pg-life/`.
 
-### Demo Student Account
-- **Email**: `aarav@student.edu`
-- **Password**: `Student@123`
+### Zero-Config Local Preview (PHP CLI)
+```bash
+php database/init_sqlite_demo.php
+php -S 127.0.0.1:8080
+```
 
 ## Quick Docker Setup
 ```bash
@@ -31,16 +42,6 @@ docker compose up --build
 ```
 Then open `http://localhost:8080`.
 
-## Deploying to Free Web Hosting (InfinityFree / 000webhost / cPanel / Render)
-### Option A: Shared PHP + MySQL Hosting (InfinityFree / cPanel)
-1. Create a free account on **InfinityFree** (or any cPanel PHP+MySQL host) and create a MySQL database.
-2. Open the host's **phpMyAdmin** and import `database/pglife.sql` (remove the `CREATE DATABASE` / `USE` lines if your host prefixes the DB name).
-3. Upload all project files via File Manager or FTP into `htdocs/`.
-4. Edit `config/database.php` with your host's MySQL Hostname, Database Name, Username, and Password.
-5. Open your live domain URL and verify property listing, details, login, and AJAX shortlisting.
-
-### Option B: Docker / Cloud Hosting (Render / Railway)
-1. Push this repository to **GitHub**.
-2. Connect the repository to **Railway** or **Render** (using the included `Dockerfile`) and provision a MySQL database (e.g., Railway MySQL or Aiven Free MySQL).
-3. Import `database/pglife.sql` into the managed MySQL instance.
-4. Set environment variables `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` on your web service.
+## Deploying to Hosting (Render / InfinityFree / cPanel)
+- **Render (Docker)**: Includes `Dockerfile` and `render.yaml` for one-click Web Service deployment directly from GitHub.
+- **Shared PHP + MySQL Hosting (InfinityFree / cPanel)**: Upload files into `htdocs/`, import `database/pglife.sql` in phpMyAdmin, and update `config/database.php` with your host credentials.
