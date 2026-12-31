@@ -2,7 +2,8 @@
 /**
  * Database Connection & Session Initialization
  * Uses PDO with MySQL by default (supports env vars for cloud hosting).
- * Optional SQLite mode when DB_DRIVER=sqlite is set for zero-config local previews.
+ * Automatically falls back to local SQLite demo DB only when running locally
+ * without MySQL and database/pglife_demo.sqlite exists.
  */
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -17,11 +18,10 @@ function get_db_connection(): PDO
     }
 
     $driver = getenv('DB_DRIVER') ?: 'mysql';
+    $sqlitePath = getenv('DB_SQLITE_PATH') ?: __DIR__ . '/../database/pglife_demo.sqlite';
 
     if ($driver === 'sqlite') {
-        $sqlitePath = getenv('DB_SQLITE_PATH') ?: __DIR__ . '/../database/pglife_demo.sqlite';
-        $dsn = 'sqlite:' . $sqlitePath;
-        $pdo = new PDO($dsn, null, null, [
+        $pdo = new PDO('sqlite:' . $sqlitePath, null, null, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
@@ -44,6 +44,16 @@ function get_db_connection(): PDO
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
     } catch (PDOException $e) {
+        // Local dev convenience: if no explicit DB_HOST is set and demo SQLite exists, use it
+        if (getenv('DB_HOST') === false && file_exists($sqlitePath)) {
+            $pdo = new PDO('sqlite:' . $sqlitePath, null, null, [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            ]);
+            $pdo->exec('PRAGMA foreign_keys = ON;');
+            return $pdo;
+        }
+
         http_response_code(500);
         if (str_contains($_SERVER['REQUEST_URI'] ?? '', '/api/')) {
             header('Content-Type: application/json; charset=utf-8');
